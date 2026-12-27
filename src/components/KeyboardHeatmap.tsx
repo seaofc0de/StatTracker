@@ -77,7 +77,7 @@ const ROWS: KeyDef[][] = [
     { id: "Ctrl", label: "Ctrl", w: 1.4 },
     { id: "Win", label: "Win", w: 1.2 },
     { id: "Alt", label: "Alt", w: 1.2 },
-    { id: "Space", label: "Boşluk", w: 5.6 },
+    { id: "Space", label: "Space", w: 5.6 },
     { id: "AltGr", label: "AltGr", w: 1.3 },
     { id: "RCtrl", label: "Ctrl", w: 1.3 },
     { id: "Left", label: "←", w: 0.9 },
@@ -164,27 +164,27 @@ export const KeyboardHeatmap: React.FC<KeyboardHeatmapProps> = ({ keys }) => {
               </strong>
               {" · "}
               <span className="tabular-nums">
-                {formatNumber(selected.count)} basım
+                {formatNumber(selected.count)} presses
               </span>
               {selected.share > 0 && (
                 <span className="tabular-nums">
                   {" "}
-                  (%{selected.share.toFixed(1)})
+                  ({selected.share.toFixed(1)}%)
                 </span>
               )}
             </span>
           ) : (
-            <span>Detay görmek için bir tuşun üzerine gelin</span>
+            <span>Hover over a key to inspect details</span>
           )}
         </div>
         <div className="flex items-center gap-1.5 text-[11px]">
-          <span>Az</span>
+          <span>Less</span>
           <span className="h-2.5 w-2.5 rounded-[2px] bg-neutral-100 border border-neutral-200 dark:bg-neutral-900 dark:border-neutral-800" />
           <span className="h-2.5 w-2.5 rounded-[2px] bg-neutral-200 dark:bg-neutral-800" />
           <span className="h-2.5 w-2.5 rounded-[2px] bg-neutral-400/70 dark:bg-neutral-600" />
           <span className="h-2.5 w-2.5 rounded-[2px] bg-neutral-700 dark:bg-neutral-300" />
           <span className="h-2.5 w-2.5 rounded-[2px] bg-neutral-900 dark:bg-neutral-100" />
-          <span>Çok</span>
+          <span>More</span>
         </div>
       </div>
     </div>

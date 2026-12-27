@@ -9,7 +9,7 @@ use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let database = Arc::new(db::Database::open().expect("Veritabanı başlatılamadı"));
+    let database = Arc::new(db::Database::open().expect("Failed to initialize database"));
     let tracker_state = tracker::TrackerState::new(database);
     tracker::start_tracking(tracker_state.clone());
 
@@ -18,13 +18,13 @@ pub fn run() {
     tauri::Builder::default()
         .manage(tracker_state)
         .setup(|app| {
-            let show_i = MenuItem::with_id(app, "show", "Nabız'ı Göster", true, None::<&str>)?;
-            let quit_i = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
+            let show_i = MenuItem::with_id(app, "show", "Show StatTracker", true, None::<&str>)?;
+            let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_i, &quit_i])?;
 
             let mut tray_builder = TrayIconBuilder::new()
                 .menu(&menu)
-                .tooltip("Nabız — Kullanım Takibi")
+                .tooltip("StatTracker — Usage Tracker")
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => {
                         if let Some(w) = app.get_webview_window("main") {
@@ -84,7 +84,7 @@ pub fn run() {
             commands::set_app_bg_tracking,
         ])
         .build(tauri::generate_context!())
-        .expect("Tauri uygulaması başlatılamadı")
+        .expect("Failed to start StatTracker")
         .run(move |_app_handle, event| {
             if matches!(event, tauri::RunEvent::Exit | tauri::RunEvent::ExitRequested { .. }) {
                 state_for_exit.flush_now();

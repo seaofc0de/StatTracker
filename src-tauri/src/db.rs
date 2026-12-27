@@ -93,10 +93,10 @@ pub struct DailyStat {
 impl Database {
     pub fn open() -> Result<Self, String> {
         let dir = data_dir();
-        std::fs::create_dir_all(&dir).map_err(|e| format!("Veri klasörü oluşturulamadı: {e}"))?;
-        let db_path = dir.join("nabiz.db");
+        std::fs::create_dir_all(&dir).map_err(|e| format!("Failed to create data directory: {e}"))?;
+        let db_path = dir.join("stattracker.db");
         let conn = Connection::open(&db_path)
-            .map_err(|e| format!("Veritabanı açılamadı: {e}"))?;
+            .map_err(|e| format!("Failed to open database: {e}"))?;
 
         conn.execute_batch(
             "PRAGMA journal_mode = WAL;
@@ -157,7 +157,7 @@ impl Database {
                  PRIMARY KEY (date, hour)
              );",
         )
-        .map_err(|e| format!("Tablolar oluşturulamadı: {e}"))?;
+        .map_err(|e| format!("Failed to initialize tables: {e}"))?;
 
         // Mevcut veritabanı için güvenli sütun ekleme (arka plan süresi)
         let _ = conn.execute(
@@ -213,7 +213,7 @@ impl Database {
             return Ok(());
         }
 
-        let mut conn = self.conn.lock().map_err(|_| "DB kilit hatası".to_string())?;
+        let mut conn = self.conn.lock().map_err(|_| "Database lock error".to_string())?;
         let tx = conn.transaction().map_err(|e| e.to_string())?;
 
         tx.execute(
@@ -309,7 +309,7 @@ impl Database {
     }
 
     pub fn get_dashboard(&self, range: &str) -> Result<DashboardStats, String> {
-        let conn = self.conn.lock().map_err(|_| "DB kilit hatası".to_string())?;
+        let conn = self.conn.lock().map_err(|_| "Database lock error".to_string())?;
         let (start_date, end_date) = if range == "all" {
             let today = Local::now().date_naive().format("%Y-%m-%d").to_string();
             let first: Option<String> = conn
@@ -458,7 +458,7 @@ impl Database {
     }
 
     pub fn clear_all(&self) -> Result<(), String> {
-        let conn = self.conn.lock().map_err(|_| "DB kilit hatası".to_string())?;
+        let conn = self.conn.lock().map_err(|_| "Database lock error".to_string())?;
         conn.execute_batch(
             "DELETE FROM daily_totals;
              DELETE FROM app_usage;
@@ -484,7 +484,7 @@ impl Database {
     }
 
     pub fn set_app_bg_tracking(&self, app_name: &str, enabled: bool) -> Result<HashSet<String>, String> {
-        let conn = self.conn.lock().map_err(|_| "DB kilit hatası".to_string())?;
+        let conn = self.conn.lock().map_err(|_| "Database lock error".to_string())?;
         if enabled {
             conn.execute(
                 "INSERT OR IGNORE INTO bg_allowlist (app_name) VALUES (?1)",
@@ -666,8 +666,8 @@ fn date_range(range: &str) -> (String, String) {
 
 pub fn data_dir() -> PathBuf {
     if let Ok(local) = std::env::var("LOCALAPPDATA") {
-        PathBuf::from(local).join("Nabiz")
+        PathBuf::from(local).join("StatTracker")
     } else {
-        PathBuf::from(".").join("nabiz-data")
+        PathBuf::from(".").join("stattracker-data")
     }
 }

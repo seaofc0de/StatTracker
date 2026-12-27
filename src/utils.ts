@@ -4,12 +4,12 @@ export function formatDuration(totalSeconds: number): string {
   const minutes = Math.floor((s % 3600) / 60);
   const seconds = s % 60;
   if (hours > 0) {
-    return `${hours} sa ${minutes} dk`;
+    return `${hours}h ${minutes}m`;
   }
   if (minutes > 0) {
-    return `${minutes} dk`;
+    return `${minutes}m`;
   }
-  return `${seconds} sn`;
+  return `${seconds}s`;
 }
 
 export function formatBytes(bytes: number): string {
@@ -40,13 +40,13 @@ export function formatSpeed(bps: number): string {
 }
 
 export function formatNumber(n: number): string {
-  return new Intl.NumberFormat("tr-TR").format(Math.max(0, Math.round(n)));
+  return new Intl.NumberFormat("en-US").format(Math.max(0, Math.round(n)));
 }
 
 export function shortDate(iso: string): string {
   const parts = iso.split("-");
   if (parts.length !== 3) return iso;
-  return `${parts[2]}.${parts[1]}`;
+  return `${parts[1]}/${parts[2]}`;
 }
 
 export function isTauriRuntime(): boolean {

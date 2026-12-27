@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default capability for Nabiz main window",
+  "description": "Default capability for StatTracker main window",
   "windows": ["main"],
   "permissions": [
     "core:default"

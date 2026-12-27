@@ -1,28 +1,27 @@
-# Nabız
+# StatTracker
 
-Windows için minimal, %100 yerel bilgisayar kullanım istatistikleri uygulaması.  
-**Tauri v2 + React + TypeScript + Rust + SQLite** ile geliştirilmiştir.
+A minimal, 100% local-first Windows computer usage statistics tracker built with **Tauri v2 + React + TypeScript + Rust + SQLite**.
 
-## Özellikler
+## Features
 
-- **Uygulama Süre Takibi:** Ön planda aktif kullanılan uygulamaların süresini ve son pencere başlığını kaydeder.
-- **Arka Plan İzin Listesi:** Sadece seçtiğin uygulamalar (varsayılan: `Spotify`, `Discord`, `Slack`, `Microsoft Teams`, `Telegram`, `WhatsApp`) arka planda süre biriktirir; açık unutulan diğer uygulamalar listeyi kirletmez.
-- **Klavye İstatistikleri:** Hangi tuşa kaç kez basıldığını sayar ve Türkçe Q ısı haritasında gösterir.
-- **Fare İstatistikleri:** Sol, sağ, orta ve yan tuş (`XButton1/2`) tıklamaları ile kaydırma sayılarını ayrı ayrı takip eder.
-- **İnternet Kullanımı:** Loopback dışı ağ arayüzlerinden indirilen / yüklenen toplam veriyi (MB/GB) ve anlık hızı ölçer.
-- **Boşta Kalma (Idle) Algılama:** 3 dakika hareketsizlikte aktif süre yerine boşta süresine yazar.
-- **Zaman Aralıkları:** Bugün, 7 Gün, 30 Gün ve **Tümü** (tüm zamanlar).
-- **Sistem Tepsisi & Otomatik Başlatma:** Pencere kapatıldığında tepside çalışmaya devam eder; ayarlardan Windows açılışında sessizce başlama açılabilir.
-- **Tema & Dışa Aktarma:** Açık/koyu tema desteği, JSON dışa aktarma ve tek tıkla veri sıfırlama.
+- **Application Time Tracking:** Records active foreground time and last window title per app.
+- **Background Allowlist:** Only selected background-first apps (default: `Spotify`, `Discord`, `Slack`, `Microsoft Teams`, `Telegram`, `WhatsApp`) accumulate background time — forgotten open windows won't pollute your stats.
+- **Keyboard Statistics:** Counts every key press globally and visualizes usage with an interactive keyboard heatmap.
+- **Mouse Button Tracking:** Separately tracks left, right, middle, side buttons (`XButton1/2`), and wheel scroll ticks.
+- **Network Usage:** Monitors download / upload bytes (MB/GB) and live speeds across non-loopback interfaces.
+- **Idle Detection:** Separates idle time after 3 minutes of inactivity.
+- **Time Ranges:** Today, 7 Days, 30 Days, and **All Time**.
+- **System Tray & Autostart:** Minimizes to the system tray on close and can launch silently at Windows startup.
+- **Theme & Export:** Light/dark mode, JSON export, and one-click data reset.
 
-## Gizlilik
+## Privacy
 
-Yazdığınız metinler veya şifreler **asla** kaydedilmez. Yalnızca tuş başına toplam sayaçlar ve istatistikler `%LOCALAPPDATA%\Nabiz\nabiz.db` dosyasında yerel olarak tutulur.
+Typed text and passwords are **never** recorded. Only aggregate per-key counters and usage statistics are stored locally in `%LOCALAPPDATA%\StatTracker\stattracker.db`.
 
-## Geliştirme ve Derleme
+## Development & Build
 
 ```powershell
 npm install
-npm run tauri dev     # Geliştirme modunda başlat
-npm run tauri build   # Windows exe / kurulum paketi üret
+npm run tauri dev     # Run in development mode
+npm run tauri build   # Build Windows executable / installer
 ```

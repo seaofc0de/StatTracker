@@ -56,7 +56,7 @@ pub fn export_data_json(tracker: State<'_, Arc<TrackerState>>) -> Result<String,
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const AUTOSTART_REG_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-const AUTOSTART_VALUE_NAME: &str = "Nabiz";
+const AUTOSTART_VALUE_NAME: &str = "StatTracker";
 
 #[tauri::command]
 pub fn get_autostart_enabled() -> bool {
@@ -100,7 +100,7 @@ pub fn set_autostart_enabled(enabled: bool) -> Result<bool, String> {
                 .output()
                 .map_err(|e| e.to_string())?;
             if !out.status.success() {
-                return Err("Başlangıç kaydı eklenemedi".to_string());
+                return Err("Failed to add startup entry".to_string());
             }
             Ok(true)
         } else {

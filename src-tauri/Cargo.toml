@@ -1,12 +1,12 @@
 [package]
-name = "nabiz"
+name = "stattracker"
 version = "0.1.0"
-description = "Minimal Windows bilgisayar kullanım istatistikleri takipçisi"
-authors = ["Nabiz"]
+description = "Minimal local-first Windows computer usage tracker"
+authors = ["StatTracker"]
 edition = "2021"
 
 [lib]
-name = "nabiz_lib"
+name = "stattracker_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

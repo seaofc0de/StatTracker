@@ -20,7 +20,7 @@ export const MiniBarChart: React.FC<MiniBarChartProps> = ({
   height = 172,
   barClass = "bg-neutral-900 dark:bg-neutral-100",
   secondaryBarClass = "bg-neutral-300 dark:bg-neutral-700",
-  emptyText = "Henüz veri yok",
+  emptyText = "No data yet",
 }) => {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 

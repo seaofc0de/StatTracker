@@ -66,7 +66,7 @@ impl TrackerState {
             current_title: self.current_title.lock().map(|s| s.clone()).unwrap_or_default(),
             live_rx_bps: self.live_rx_bps.load(Ordering::Relaxed),
             live_tx_bps: self.live_tx_bps.load(Ordering::Relaxed),
-            db_path: crate::db::data_dir().join("nabiz.db").to_string_lossy().to_string(),
+            db_path: crate::db::data_dir().join("stattracker.db").to_string_lossy().to_string(),
         }
     }
 
@@ -124,7 +124,7 @@ pub fn start_tracking(state: Arc<TrackerState>) {
     // 1. Low-level Windows input hook thread (keyboard counts + mouse clicks/scroll)
     #[cfg(windows)]
     thread::Builder::new()
-        .name("nabiz-input-hook".into())
+        .name("stattracker-input-hook".into())
         .spawn(|| {
             win_hooks::run_hook_loop();
         })
@@ -132,7 +132,7 @@ pub fn start_tracking(state: Arc<TrackerState>) {
 
     // 2. 1-second sampler thread (active app, idle state, network bytes, periodic DB flush)
     thread::Builder::new()
-        .name("nabiz-sampler".into())
+        .name("stattracker-sampler".into())
         .spawn(move || {
             let mut networks = Networks::new_with_refreshed_list();
             let (mut prev_rx, mut prev_tx) = sum_non_loopback(&networks);
@@ -312,16 +312,16 @@ mod win_hooks {
         if code >= 0 {
             if let Some(tracker) = GLOBAL_TRACKER.get() {
                 match wparam as u32 {
-                    WM_LBUTTONDOWN => tracker.record_click("Sol Tık"),
-                    WM_RBUTTONDOWN => tracker.record_click("Sağ Tık"),
-                    WM_MBUTTONDOWN => tracker.record_click("Orta Tık"),
+                    WM_LBUTTONDOWN => tracker.record_click("Left Click"),
+                    WM_RBUTTONDOWN => tracker.record_click("Right Click"),
+                    WM_MBUTTONDOWN => tracker.record_click("Middle Click"),
                     WM_XBUTTONDOWN => {
                         let ms = &*(lparam as *const MSLLHOOKSTRUCT);
                         let xbutton = ((ms.mouseData >> 16) & 0xFFFF) as u16;
                         match xbutton {
-                            1 => tracker.record_click("Fare Yan 1"),
-                            2 => tracker.record_click("Fare Yan 2"),
-                            _ => tracker.record_click("Fare Yan"),
+                            1 => tracker.record_click("Mouse Side 1"),
+                            2 => tracker.record_click("Mouse Side 2"),
+                            _ => tracker.record_click("Mouse Side"),
                         }
                     }
                     WM_MOUSEWHEEL => tracker.record_scroll(),
@@ -446,7 +446,7 @@ mod win_hooks {
         let stem = Path::new(exe_path)
             .file_stem()
             .and_then(|s| s.to_str())
-            .unwrap_or("Bilinmeyen");
+            .unwrap_or("Unknown");
 
         match stem.to_lowercase().as_str() {
             "code" => "VS Code".to_string(),
@@ -459,21 +459,21 @@ mod win_hooks {
             "spotify" => "Spotify".to_string(),
             "slack" => "Slack".to_string(),
             "teams" | "ms-teams" => "Microsoft Teams".to_string(),
-            "explorer" => "Dosya Gezgini".to_string(),
+            "explorer" => "File Explorer".to_string(),
             "windowsterminal" | "wt" => "Terminal".to_string(),
             "powershell" | "pwsh" => "PowerShell".to_string(),
-            "cmd" => "Komut İstemi".to_string(),
-            "notepad" => "Not Defteri".to_string(),
+            "cmd" => "Command Prompt".to_string(),
+            "notepad" => "Notepad".to_string(),
             "steam" | "steamwebhelper" => "Steam".to_string(),
             "telegram" => "Telegram".to_string(),
             "whatsapp" => "WhatsApp".to_string(),
             "antigravity" => "Antigravity".to_string(),
-            "nabiz" => "Nabız".to_string(),
+            "stattracker" | "nabiz" => "StatTracker".to_string(),
             _ => {
                 let mut chars = stem.chars();
                 match chars.next() {
                     Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
-                    None => "Bilinmeyen".to_string(),
+                    None => "Unknown".to_string(),
                 }
             }
         }

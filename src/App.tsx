@@ -57,17 +57,17 @@ const EMPTY_STATS: DashboardStats = {
 };
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
-  { id: "overview", label: "Genel", icon: <Activity className="h-3.5 w-3.5" /> },
-  { id: "apps", label: "Uygulamalar", icon: <AppWindow className="h-3.5 w-3.5" /> },
-  { id: "keyboard", label: "Klavye", icon: <Keyboard className="h-3.5 w-3.5" /> },
-  { id: "network", label: "Ağ", icon: <Wifi className="h-3.5 w-3.5" /> },
+  { id: "overview", label: "Overview", icon: <Activity className="h-3.5 w-3.5" /> },
+  { id: "apps", label: "Apps", icon: <AppWindow className="h-3.5 w-3.5" /> },
+  { id: "keyboard", label: "Keyboard", icon: <Keyboard className="h-3.5 w-3.5" /> },
+  { id: "network", label: "Network", icon: <Wifi className="h-3.5 w-3.5" /> },
 ];
 
 const RANGES: { id: DateRange; label: string }[] = [
-  { id: "today", label: "Bugün" },
-  { id: "7d", label: "7 Gün" },
-  { id: "30d", label: "30 Gün" },
-  { id: "all", label: "Tümü" },
+  { id: "today", label: "Today" },
+  { id: "7d", label: "7 Days" },
+  { id: "30d", label: "30 Days" },
+  { id: "all", label: "All Time" },
 ];
 
 export default function App() {
@@ -84,7 +84,7 @@ export default function App() {
     db_path: "",
   });
   const [dark, setDark] = useState<boolean>(() => {
-    return localStorage.getItem("nabiz-theme") === "dark";
+    return localStorage.getItem("stattracker-theme") === "dark";
   });
   const [appSearch, setAppSearch] = useState("");
   const [keySearch, setKeySearch] = useState("");
@@ -95,7 +95,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("nabiz-theme", dark ? "dark" : "light");
+    localStorage.setItem("stattracker-theme", dark ? "dark" : "light");
   }, [dark]);
 
   const showToast = (msg: string) => {
@@ -148,11 +148,11 @@ export default function App() {
       setAutostart(next);
       showToast(
         next
-          ? "Windows açılışında otomatik başlatma açıldı"
-          : "Otomatik başlatma kapatıldı"
+          ? "Launch at Windows startup enabled"
+          : "Launch at startup disabled"
       );
     } catch {
-      showToast("Başlangıç ayarı değiştirilemedi");
+      showToast("Could not update startup setting");
     }
   };
 
@@ -165,7 +165,7 @@ export default function App() {
       paused: !status.paused,
     });
     setStatus(next);
-    showToast(next.paused ? "Takip duraklatıldı" : "Takip devam ediyor");
+    showToast(next.paused ? "Tracking paused" : "Tracking resumed");
   };
 
   const handleExport = async () => {
@@ -176,12 +176,12 @@ export default function App() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `nabiz-istatistik-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `stattracker-export-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("JSON dışa aktarıldı");
+      showToast("Exported JSON");
     } catch {
-      showToast("Dışa aktarma başarısız");
+      showToast("Export failed");
     }
   };
 
@@ -191,7 +191,7 @@ export default function App() {
     setConfirmClear(false);
     setSettingsOpen(false);
     await fetchStats();
-    showToast("Tüm veriler sıfırlandı");
+    showToast("All data cleared");
   };
 
   const toggleAppBg = async (appName: string, currentlyEnabled: boolean) => {
@@ -204,11 +204,11 @@ export default function App() {
       await fetchStats();
       showToast(
         !currentlyEnabled
-          ? `${appName} artık arka planda da sayılacak`
-          : `${appName} arka plan takibi kapatıldı`
+          ? `${appName} will now count in the background`
+          : `Background tracking disabled for ${appName}`
       );
     } catch {
-      showToast("Ayar güncellenemedi");
+      showToast("Could not update setting");
     }
   };
 
@@ -219,7 +219,7 @@ export default function App() {
       return stats.hourly.map((h) => ({
         label: String(h.hour).padStart(2, "0"),
         value: h.active_seconds,
-        tooltip: `${String(h.hour).padStart(2, "0")}:00 · ${formatDuration(h.active_seconds)} · ${formatNumber(h.key_presses)} tuş`,
+        tooltip: `${String(h.hour).padStart(2, "0")}:00 · ${formatDuration(h.active_seconds)} · ${formatNumber(h.key_presses)} keys`,
       }));
     }
     return stats.daily.map((d) => ({
@@ -272,7 +272,7 @@ export default function App() {
               <Activity className="h-4 w-4" />
             </div>
             <div className="flex items-baseline gap-2.5">
-              <span className="text-sm font-semibold tracking-tight">Nabız</span>
+              <span className="text-sm font-semibold tracking-tight">StatTracker</span>
               <span className="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
@@ -284,10 +284,10 @@ export default function App() {
                   }`}
                 />
                 {status.paused
-                  ? "Duraklatıldı"
+                  ? "Paused"
                   : status.is_idle
-                    ? "Boşta"
-                    : status.current_app || "Aktif"}
+                    ? "Idle"
+                    : status.current_app || "Active"}
               </span>
             </div>
           </div>
@@ -312,7 +312,7 @@ export default function App() {
           <div className="flex items-center gap-1.5">
             <button
               onClick={togglePause}
-              title={status.paused ? "Takibi devam ettir" : "Takibi duraklat"}
+              title={status.paused ? "Resume tracking" : "Pause tracking"}
               className="flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-600 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
             >
               {status.paused ? (
@@ -323,14 +323,14 @@ export default function App() {
             </button>
             <button
               onClick={() => setDark((d) => !d)}
-              title="Tema değiştir"
+              title="Toggle theme"
               className="flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-600 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
             >
               {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
             <button
               onClick={() => setSettingsOpen(true)}
-              title="Ayarlar ve Gizlilik"
+              title="Settings & Privacy"
               className="flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-600 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
             >
               <Settings className="h-3.5 w-3.5" />
@@ -345,14 +345,14 @@ export default function App() {
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-base font-semibold tracking-tight">
-              {tab === "overview" && "Kullanım Özeti"}
-              {tab === "apps" && "Uygulama Süreleri"}
-              {tab === "keyboard" && "Klavye İstatistikleri"}
-              {tab === "network" && "İnternet Kullanımı"}
+              {tab === "overview" && "Usage Overview"}
+              {tab === "apps" && "Application Time"}
+              {tab === "keyboard" && "Keyboard Statistics"}
+              {tab === "network" && "Network Usage"}
             </h1>
             <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
               {range === "today"
-                ? "Bugünkü anlık veriler"
+                ? "Live stats for today"
                 : `${stats.start_date} — ${stats.end_date}`}
             </p>
           </div>
@@ -375,7 +375,7 @@ export default function App() {
             </div>
             <button
               onClick={fetchStats}
-              title="Yenile"
+              title="Refresh"
               className="flex h-7 w-7 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-500 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -389,31 +389,31 @@ export default function App() {
             {/* 4 KPI cards */}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <KpiCard
-                label="Aktif Süre"
+                label="Active Time"
                 value={formatDuration(stats.active_seconds)}
-                sub={`Boşta: ${formatDuration(stats.idle_seconds)}`}
+                sub={`Idle: ${formatDuration(stats.idle_seconds)}`}
                 icon={<Activity className="h-3.5 w-3.5" />}
               />
               <KpiCard
-                label="Toplam Tuş Basımı"
+                label="Key Presses"
                 value={formatNumber(stats.key_presses)}
                 sub={
                   stats.top_keys[0]
-                    ? `En çok: ${stats.top_keys[0].key_name} (${formatNumber(stats.top_keys[0].count)})`
-                    : "Henüz kayıt yok"
+                    ? `Top: ${stats.top_keys[0].key_name} (${formatNumber(stats.top_keys[0].count)})`
+                    : "No data yet"
                 }
                 icon={<Keyboard className="h-3.5 w-3.5" />}
               />
               <KpiCard
-                label="İnternet Kullanımı"
+                label="Network Usage"
                 value={formatBytes(totalBytes)}
                 sub={`↓ ${formatBytes(stats.bytes_rx)}  ↑ ${formatBytes(stats.bytes_tx)}`}
                 icon={<Wifi className="h-3.5 w-3.5" />}
               />
               <KpiCard
-                label="Fare Tıklaması"
+                label="Mouse Clicks"
                 value={formatNumber(stats.mouse_clicks)}
-                sub={`Kaydırma: ${formatNumber(stats.scroll_ticks)}`}
+                sub={`Scrolls: ${formatNumber(stats.scroll_ticks)}`}
                 icon={<MousePointerClick className="h-3.5 w-3.5" />}
               />
             </div>
@@ -422,15 +422,15 @@ export default function App() {
             <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900/60">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                  {range === "today" ? "Saatlik Aktif Süre" : "Günlük Aktif Süre"}
+                  {range === "today" ? "Hourly Active Time" : "Daily Active Time"}
                 </h2>
                 <span className="text-[11px] text-neutral-400 tabular-nums">
-                  Toplam {formatDuration(stats.active_seconds)}
+                  Total {formatDuration(stats.active_seconds)}
                 </span>
               </div>
               <MiniBarChart
                 data={activityChartData}
-                emptyText="Kullanım başladığında saatlik grafik burada görünecek"
+                emptyText="Activity chart will appear as you use your computer"
               />
             </section>
 
@@ -439,18 +439,18 @@ export default function App() {
               <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900/60">
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    En Çok Kullanılan Uygulamalar
+                    Top Applications
                   </h2>
                   <button
                     onClick={() => setTab("apps")}
                     className="text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
                   >
-                    Tümü →
+                    View all →
                   </button>
                 </div>
                 {stats.top_apps.length === 0 ? (
                   <p className="py-8 text-center text-xs text-neutral-400">
-                    Henüz uygulama verisi yok
+                    No application data yet
                   </p>
                 ) : (
                   <div className="space-y-3">
@@ -461,7 +461,7 @@ export default function App() {
                             {app.app_name}
                           </span>
                           <span className="ml-2 shrink-0 text-neutral-500 tabular-nums dark:text-neutral-400">
-                            {formatDuration(app.seconds)} · %{app.share.toFixed(0)}
+                            {formatDuration(app.seconds)} · {app.share.toFixed(0)}%
                           </span>
                         </div>
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
@@ -479,18 +479,18 @@ export default function App() {
               <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900/60">
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    En Çok Basılan Tuşlar
+                    Most Pressed Keys
                   </h2>
                   <button
                     onClick={() => setTab("keyboard")}
                     className="text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
                   >
-                    Klavye →
+                    Keyboard →
                   </button>
                 </div>
                 {stats.top_keys.length === 0 ? (
                   <p className="py-8 text-center text-xs text-neutral-400">
-                    Henüz tuş verisi yok
+                    No key press data yet
                   </p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -516,15 +516,15 @@ export default function App() {
             <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900/60">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                  Fare Tuşları
+                  Mouse Buttons
                 </h2>
                 <span className="text-[11px] text-neutral-400 tabular-nums">
-                  Toplam {formatNumber(stats.mouse_clicks)} tıklama · {formatNumber(stats.scroll_ticks)} kaydırma
+                  {formatNumber(stats.mouse_clicks)} clicks · {formatNumber(stats.scroll_ticks)} scrolls
                 </span>
               </div>
               {stats.mouse_buttons.length === 0 ? (
                 <p className="py-4 text-center text-xs text-neutral-400">
-                  Fare tıklamaları başladığında tuş dağılımı burada görünecek
+                  Mouse button breakdown will appear as you click
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -538,7 +538,7 @@ export default function App() {
                         {formatNumber(b.count)}
                       </span>
                       <span className="text-[10px] text-neutral-400 tabular-nums">
-                        %{b.share.toFixed(1)}
+                        {b.share.toFixed(1)}%
                       </span>
                     </div>
                   ))}
@@ -557,18 +557,18 @@ export default function App() {
                 <input
                   value={appSearch}
                   onChange={(e) => setAppSearch(e.target.value)}
-                  placeholder="Uygulama veya pencere ara..."
+                  placeholder="Search apps or window titles..."
                   className="h-8 w-full rounded-md border border-neutral-200 bg-neutral-50 pl-8 pr-3 text-xs outline-none focus:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-950 dark:focus:border-neutral-600"
                 />
               </div>
               <span className="text-xs text-neutral-400 tabular-nums">
-                {filteredApps.length} uygulama
+                {filteredApps.length} apps
               </span>
             </div>
 
             {filteredApps.length === 0 ? (
               <p className="py-12 text-center text-xs text-neutral-400">
-                Kayıtlı uygulama bulunamadı
+                No tracked apps found
               </p>
             ) : (
               <div className="divide-y divide-neutral-100 dark:divide-neutral-800/70">
@@ -602,8 +602,8 @@ export default function App() {
                       onClick={() => toggleAppBg(app.app_name, app.track_bg)}
                       title={
                         app.track_bg
-                          ? "Arka plan takibini kapat"
-                          : "Bu uygulamayı arka planda da say"
+                          ? "Disable background tracking"
+                          : "Count this app in the background"
                       }
                       className={`shrink-0 rounded-md border px-2 py-1 text-[10px] font-medium transition-colors ${
                         app.track_bg
@@ -611,18 +611,18 @@ export default function App() {
                           : "border-neutral-200 bg-transparent text-neutral-400 hover:border-neutral-400 hover:text-neutral-700 dark:border-neutral-800 dark:hover:border-neutral-600 dark:hover:text-neutral-300"
                       }`}
                     >
-                      {app.track_bg ? "Arka plan ✓" : "Arka plan"}
+                      {app.track_bg ? "Background ✓" : "Background"}
                     </button>
                     <div className="w-36 shrink-0 text-right tabular-nums">
                       <div className="text-xs font-medium">
                         {formatDuration(app.seconds)}
                         <span className="ml-1 text-[10px] font-normal text-neutral-400">
-                          %{app.share.toFixed(1)}
+                          {app.share.toFixed(1)}%
                         </span>
                       </div>
                       {app.bg_seconds > 0 && (
                         <div className="text-[11px] text-neutral-400">
-                          Arka plan: {formatDuration(app.bg_seconds)}
+                          BG: {formatDuration(app.bg_seconds)}
                         </div>
                       )}
                     </div>
@@ -639,10 +639,10 @@ export default function App() {
             <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900/60">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                  Klavye Isı Haritası
+                  Keyboard Heatmap
                 </h2>
                 <span className="text-xs text-neutral-400 tabular-nums">
-                  Toplam {formatNumber(stats.key_presses)} tuş basımı
+                  {formatNumber(stats.key_presses)} total presses
                 </span>
               </div>
               <KeyboardHeatmap keys={stats.top_keys} />
@@ -655,18 +655,18 @@ export default function App() {
                   <input
                     value={keySearch}
                     onChange={(e) => setKeySearch(e.target.value)}
-                    placeholder="Tuş ara (örn. Space, Enter, A)..."
+                    placeholder="Search keys (e.g. Space, Enter, W)..."
                     className="h-8 w-full rounded-md border border-neutral-200 bg-neutral-50 pl-8 pr-3 text-xs outline-none focus:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-950 dark:focus:border-neutral-600"
                   />
                 </div>
                 <span className="text-xs text-neutral-400 tabular-nums">
-                  {filteredKeys.length} farklı tuş
+                  {filteredKeys.length} unique keys
                 </span>
               </div>
 
               {filteredKeys.length === 0 ? (
                 <p className="py-10 text-center text-xs text-neutral-400">
-                  Henüz tuş basımı kaydedilmedi
+                  No key presses recorded yet
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-px bg-neutral-100 sm:grid-cols-3 lg:grid-cols-4 dark:bg-neutral-800">
@@ -681,7 +681,7 @@ export default function App() {
                       <span className="text-right text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
                         {formatNumber(k.count)}
                         <span className="ml-1.5 text-[10px] text-neutral-400">
-                          %{k.share.toFixed(1)}
+                          {k.share.toFixed(1)}%
                         </span>
                       </span>
                     </div>
@@ -697,21 +697,21 @@ export default function App() {
           <div className="space-y-5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <KpiCard
-                label="Toplam Veri"
+                label="Total Data"
                 value={formatBytes(totalBytes)}
-                sub="İndirilen + Yüklenen"
+                sub="Downloaded + Uploaded"
                 icon={<Wifi className="h-3.5 w-3.5" />}
               />
               <KpiCard
-                label="İndirilen (Download)"
+                label="Downloaded"
                 value={formatBytes(stats.bytes_rx)}
-                sub={`Anlık: ${formatSpeed(status.live_rx_bps)}`}
+                sub={`Live: ${formatSpeed(status.live_rx_bps)}`}
                 icon={<ArrowDown className="h-3.5 w-3.5" />}
               />
               <KpiCard
-                label="Yüklenen (Upload)"
+                label="Uploaded"
                 value={formatBytes(stats.bytes_tx)}
-                sub={`Anlık: ${formatSpeed(status.live_tx_bps)}`}
+                sub={`Live: ${formatSpeed(status.live_tx_bps)}`}
                 icon={<ArrowUp className="h-3.5 w-3.5" />}
               />
             </div>
@@ -720,23 +720,23 @@ export default function App() {
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                   {range === "today"
-                    ? "Saatlik Veri Kullanımı"
-                    : "Günlük Veri Kullanımı"}
+                    ? "Hourly Data Usage"
+                    : "Daily Data Usage"}
                 </h2>
                 <div className="flex items-center gap-3 text-[11px] text-neutral-500">
                   <span className="flex items-center gap-1">
                     <span className="h-2 w-2 rounded-[2px] bg-neutral-900 dark:bg-neutral-100" />
-                    İndirme
+                    Download
                   </span>
                   <span className="flex items-center gap-1">
                     <span className="h-2 w-2 rounded-[2px] bg-neutral-300 dark:bg-neutral-700" />
-                    Yükleme
+                    Upload
                   </span>
                 </div>
               </div>
               <MiniBarChart
                 data={networkChartData}
-                emptyText="Ağ trafiği kaydedildiğinde grafik burada görünecek"
+                emptyText="Network usage chart will appear once traffic is recorded"
               />
             </section>
           </div>
@@ -757,7 +757,7 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Ayarlar ve Gizlilik</h2>
+              <h2 className="text-sm font-semibold">Settings & Privacy</h2>
               <button
                 onClick={() => {
                   setSettingsOpen(false);
@@ -773,10 +773,10 @@ export default function App() {
               <div className="flex items-center justify-between rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-950/60">
                 <div>
                   <p className="font-medium text-neutral-900 dark:text-neutral-100">
-                    Windows Açılışında Başlat
+                    Launch at Windows Startup
                   </p>
                   <p className="mt-0.5 text-[11px] text-neutral-500">
-                    PC açıldığında sistem tepsisinde sessizce çalışır
+                    Starts silently in the system tray when your PC boots
                   </p>
                 </div>
                 <button
@@ -798,12 +798,11 @@ export default function App() {
 
               <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-950/60">
                 <p className="font-medium text-neutral-900 dark:text-neutral-100">
-                  %100 Yerel ve Güvenli
+                  100% Local & Private
                 </p>
                 <p className="mt-1 leading-relaxed">
-                  Yazdığınız metinler veya şifreler asla kaydedilmez; yalnızca
-                  hangi tuşa kaç kez basıldığının toplam sayacı yerel SQLite
-                  veritabanında tutulur.
+                  Typed text and passwords are never recorded — only aggregate
+                  per-key counters are stored in your local SQLite database.
                 </p>
                 {status.db_path && (
                   <p className="mt-2 truncate font-mono text-[10px] text-neutral-400">
@@ -818,7 +817,7 @@ export default function App() {
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-800 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  JSON Dışa Aktar
+                  Export JSON
                 </button>
                 {!confirmClear ? (
                   <button
@@ -826,14 +825,14 @@ export default function App() {
                     className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    Verileri Sıfırla
+                    Reset Data
                   </button>
                 ) : (
                   <button
                     onClick={handleClear}
                     className="flex flex-1 items-center justify-center gap-1.5 rounded-md bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700"
                   >
-                    Emin misin? Sil
+                    Confirm Delete
                   </button>
                 )}
               </div>
